@@ -5,14 +5,20 @@
 # WLWBX Assistant
 [![Open your Home Assistant instance and open a repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Benni620&repository=WLWBX_Assistant&category=integration)
 
+[![No Cloud](https://img.shields.io/badge/runs-without%20cloud-brightgreen?style=flat-square)](https://github.com/Benni620/WLWBX_Assistant/tree/main#requirements)
+[![Latest release](https://img.shields.io/github/v/release/Benni620/WLWBX_Assistant?style=flat-square&logo=github)](https://github.com/Benni620/WLWBX_Assistant/Releases)
+[![Free & open source](https://img.shields.io/github/license/Benni620/WLWBX_Assistant?style=flat-square)](https://github.com/Benni620/WLWBX_Assistant/blob/main/LICENSE)
+[![Custom integration](https://img.shields.io/badge/Marketplace%20-%20integration%20-%20blue?style=flat-square&logo=homeassistant&logoColor=lightgrey&link=https%3A%2F%2Fwww.home-assistant.io%2Fintegrations%2Fmarketplace%2F)](https://www.home-assistant.io/integrations/marketplace/)
+
+
 ⚠️ **Still in progress!** ⚠️
 
 **This project is neither developed nor supported by the wallbox manufacturer.**
 
-The project is based on the official API documetation of the Steca Charger:
+The project is based on the official API documentation of the Steca Charger:
 [WLWBX REST API](https://public.evse-manuals.com/steca/de/specs/api.html#description/introduction)
 
-WLWBX Assistent is an unofficial Home Assistant integration.
+WLWBX Assistant is an unofficial Home Assistant integration.
 
 The code is made with support of AI!
 
@@ -69,11 +75,11 @@ Everything runs locally via the REST API on your network.
 2. open "Devices & Services"
 3. click on "Add integration" on the right side
 4. search for "WLWBX Assistant"
-5. write the the necessary informations into the fields
-     - Host: the IP-adress or hostname of the box
+5. write the the necessary information into the fields
+     - Host: the IP-address or hostname of the box
      - Username: technician (don´t change that)
      - Password: Your technician password
-     - verify_ssl: check this only if you use a reverse proxy with ssl
+     - check ssl: check this only if you use a reverse proxy with ssl
 
 ## Disclaimer
 
