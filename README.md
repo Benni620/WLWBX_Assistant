@@ -61,7 +61,7 @@ Everything runs locally via the REST API on your network.
 🔴 not working
 `*` Available depending on hardware / software
 
-## Marketplace (formerly known as HACS)
+## Marketplace Installation (formerly known as HACS)
 * Open the Marketplace in your Home Assistant
 * Search for "WLWBX Assistant"
 * Click on "install"
