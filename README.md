@@ -61,7 +61,12 @@ Everything runs locally via the REST API on your network.
 🔴 not working
 `*` Available depending on hardware / software
 
-## HACS Custom repositories Installation
+## Marketplace (formerly known as HACS)
+* Open the Marketplace in your Home Assistant
+* Search for "WLWBX Assistant"
+* Click on "install"
+
+## Marketplace - Add from link
 * Follow the Link below
 * https://my.home-assistant.io/redirect/hacs_repository/?owner=Benni620&repository=WLWBX_Assistant&category=integration
 
