@@ -3,7 +3,7 @@
 ## [0.3.0]
 
 ### Breaking Changes
-- Renamed integration domain from `WLWBX_Assistant` to `wlwbx`.
+- Renamed integration domain from `WLWBX_Assistant` to `wlwbx_assistant`.
 - Existing installations must remove and re-add the integration.
 
 ### Fixed
