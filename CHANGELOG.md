@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.0]
+
+### Breaking Changes
+- Renamed integration domain from `WLWBX_Assistant` to `wlwbx`.
+- Existing installations must remove and re-add the integration.
+
+### Fixed
+- Fixed Home Assistant domain validation warnings introduced in Home Assistant 2026.12.
+- Fixed Marketplace integration domain validation.
+
 ## [v0.2.4]
 
 ### Fixed
