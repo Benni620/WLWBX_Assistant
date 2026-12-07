@@ -1,5 +1,5 @@
 {
-  "domain": "WLWBX_Assistant",
+  "domain": "wlwbx_assistant",
   "name": "WLWBX Wallbox",
   "categories": ["energy.ev_charging"],
   "codeowners": ["@Benni620"],
