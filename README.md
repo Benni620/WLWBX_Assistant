@@ -54,6 +54,7 @@ Everything runs locally via the REST API on your network.
 | Login |🟢|
 | Refresh access token |🟢|
 | performs the reboot action |🔵|
+| Support for all languages available on the wallbox |🔵|
 
 🔵 planed
 🟢 Implemented an tested
