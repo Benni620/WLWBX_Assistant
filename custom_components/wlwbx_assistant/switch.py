@@ -28,6 +28,7 @@ class FreeChargingSwitch(WlwbxEntity, SwitchEntity):
     def __init__(self, coordinator, entry, api) -> None:
         super().__init__(coordinator, entry, "free_charging")
         self._api = api
+        self._attr_translation_key = "free_charging"
         self._attr_name = "Wallbox Freies Laden"
 
     @property
