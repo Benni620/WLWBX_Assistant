@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.1]
+
+### Fixed
+
+- Fixed Display of texts when English is selected
+
 ## [v0.3.0]
 
 ### Breaking Changes
