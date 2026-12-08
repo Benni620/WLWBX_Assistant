@@ -57,6 +57,8 @@ class WlwbxBinarySensor(WlwbxEntity, BinarySensorEntity):
         device_class=None, icon=None,
     ) -> None:
         super().__init__(coordinator, entry, kind)
+        # Name aus strings.json/translations (folgt der UI-Sprache)
+        self._attr_translation_key = kind
         self._attr_name = f"Wallbox {name}"
         self._attr_device_class = device_class
         self._attr_icon = icon
