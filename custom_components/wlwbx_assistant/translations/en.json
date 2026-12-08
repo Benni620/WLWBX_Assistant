@@ -50,5 +50,54 @@
     "abort": {
       "reauth_successful": "Settings saved"
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "vehicle_connected": { "name": "Vehicle connected" },
+      "is_charging": { "name": "Charging" },
+      "charging_error": { "name": "Charging error" }
+    },
+    "button": {
+      "auth_allow": { "name": "Allow charging" },
+      "auth_deny": { "name": "Deny charging" },
+      "error_reset": { "name": "Clear errors" },
+      "reboot": { "name": "Restart" }
+    },
+    "number": {
+      "user_limit_current": { "name": "Max. charging current" }
+    },
+    "select": {
+      "socket_outlet_lock": { "name": "Socket outlet locking mode" }
+    },
+    "sensor": {
+      "state": { "name": "Charging state" },
+      "session_charging_rate": { "name": "Charging power" },
+      "session_energy": { "name": "Session energy" },
+      "session_soc": { "name": "SOC" },
+      "session_target_soc": { "name": "Target SOC" },
+      "session_remaining": { "name": "Remaining charging time" },
+      "lifetime_energy": { "name": "Lifetime energy" },
+      "lifetime_charging_time": { "name": "Total charging time" },
+      "curve_power_total": { "name": "Charging power (curve)" },
+      "curve_power_l1": { "name": "Charging power L1" },
+      "curve_power_l2": { "name": "Charging power L2" },
+      "curve_power_l3": { "name": "Charging power L3" },
+      "meter_energy": { "name": "Energy meter" },
+      "error_count": { "name": "Active errors" },
+      "passive_error_count": { "name": "Passive errors" },
+      "temp_relay": { "name": "Temperature relay" },
+      "temp_input": { "name": "Temperature input path" },
+      "temp_output": { "name": "Temperature output path" },
+      "temp_power_controller": { "name": "Temperature power controller" },
+      "temp_comm_controller": { "name": "Temperature communication controller" },
+      "temp_emmc": { "name": "Temperature eMMC" },
+      "socket_outlet": { "name": "Socket outlet locking" }
+    },
+    "switch": {
+      "free_charging": { "name": "Free charging" }
+    },
+    "update": {
+      "firmware": { "name": "Firmware" }
+    }
   }
 }
