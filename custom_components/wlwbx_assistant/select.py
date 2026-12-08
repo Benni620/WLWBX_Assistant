@@ -51,6 +51,7 @@ class SocketOutletLockActivation(WlwbxEntity, SelectEntity):
     def __init__(self, coordinator, entry, api) -> None:
         super().__init__(coordinator, entry, "socket_outlet_lock")
         self._api = api
+        self._attr_translation_key = "socket_outlet_lock"
 
     def _locale(self, *path) -> str | None:
         """Wert aus den WebUI-locales (Sprache folgt HA-Sprache)."""
