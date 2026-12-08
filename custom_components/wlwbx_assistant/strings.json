@@ -50,5 +50,54 @@
     "abort": {
       "reauth_successful": "Einstellungen gespeichert"
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "vehicle_connected": { "name": "Wallbox Fahrzeug verbunden" },
+      "is_charging": { "name": "Wallbox Wird geladen" },
+      "charging_error": { "name": "Wallbox Ladefehler" }
+    },
+    "button": {
+      "auth_allow": { "name": "Wallbox Laden erlauben" },
+      "auth_deny": { "name": "Wallbox Laden verweigern" },
+      "error_reset": { "name": "Wallbox Fehler löschen" },
+      "reboot": { "name": "Wallbox Neustart" }
+    },
+    "number": {
+      "user_limit_current": { "name": "Wallbox Max. Ladestrom" }
+    },
+    "select": {
+      "socket_outlet_lock": { "name": "Wallbox Steckdosenverriegelung" }
+    },
+    "sensor": {
+      "state": { "name": "Wallbox Ladezustand" },
+      "session_charging_rate": { "name": "Wallbox Ladeleistung" },
+      "session_energy": { "name": "Wallbox Energie aktuelle Session" },
+      "session_soc": { "name": "Wallbox SOC" },
+      "session_target_soc": { "name": "Wallbox Ziel SOC" },
+      "session_remaining": { "name": "Wallbox Restzeit Ladevorgang" },
+      "lifetime_energy": { "name": "Wallbox Gesamtenergie" },
+      "lifetime_charging_time": { "name": "Wallbox Gesamte Ladezeit" },
+      "curve_power_total": { "name": "Wallbox Ladeleistung (Kurve)" },
+      "curve_power_l1": { "name": "Wallbox Ladeleistung L1" },
+      "curve_power_l2": { "name": "Wallbox Ladeleistung L2" },
+      "curve_power_l3": { "name": "Wallbox Ladeleistung L3" },
+      "meter_energy": { "name": "Wallbox Energiezähler" },
+      "error_count": { "name": "Wallbox Aktive Fehler" },
+      "passive_error_count": { "name": "Wallbox Passive Fehler" },
+      "temp_relay": { "name": "Wallbox Temperatur Relais" },
+      "temp_input": { "name": "Wallbox Temperatur Eingangspfad" },
+      "temp_output": { "name": "Wallbox Temperatur Ausgangspfad" },
+      "temp_power_controller": { "name": "Wallbox Temperatur Power-Controller" },
+      "temp_comm_controller": { "name": "Wallbox Temperatur Kommunikations-Controller" },
+      "temp_emmc": { "name": "Wallbox Temperatur eMMC" },
+      "socket_outlet": { "name": "Wallbox Steckdosen-Verriegelung" }
+    },
+    "switch": {
+      "free_charging": { "name": "Wallbox Freies Laden" }
+    },
+    "update": {
+      "firmware": { "name": "Wallbox Firmware" }
+    }
   }
 }
