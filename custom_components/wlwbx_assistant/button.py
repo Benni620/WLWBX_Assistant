@@ -47,6 +47,8 @@ class DirectAuthorizationButton(WlwbxEntity, ButtonEntity):
         super().__init__(coordinator, entry, "auth_allow" if allow else "auth_deny")
         self._api = api
         self._allow = allow
+        # Name aus strings.json/translations (folgt der UI-Sprache)
+        self._attr_translation_key = self._kind
         self._attr_name = (
             "Wallbox Laden erlauben" if allow else "Wallbox Laden verweigern"
         )
@@ -81,6 +83,7 @@ class ErrorResetButton(WlwbxEntity, ButtonEntity):
     def __init__(self, coordinator, entry, api) -> None:
         super().__init__(coordinator, entry, "error_reset")
         self._api = api
+        self._attr_translation_key = "error_reset"
         self._attr_name = "Wallbox Fehler löschen"
 
     @property
@@ -112,6 +115,7 @@ class RebootButton(WlwbxEntity, ButtonEntity):
     def __init__(self, coordinator, entry, api) -> None:
         super().__init__(coordinator, entry, "reboot")
         self._api = api
+        self._attr_translation_key = "reboot"
         self._attr_name = "Wallbox Neustart"
 
     def _blocked_reason(self) -> str | None:
