@@ -59,20 +59,46 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # DTC-Beschreibungen (WebUI-locales) einmalig laden und im
     # Coordinator bereitstellen. Optional, kein harter Fehler.
-    # Sprache folgt der HA-Sprache: Deutsch -> de.json, sonst en.json.
-    # startswith("de") deckt "de", "de-DE", "de_DE", "de-CH" ab.
+    # Die WebUI der Box unterstützt 23 Sprachen (locales/default/*.json:
+    # bg, hr, cs, da, nl, en, et, fi, fr, de, el, hu, it, lv, lt, no, pl,
+    # pt, ro, sk, sl, es, sv). Wir versuchen: HA-Sprache -> Primärsprach-
+    # Anteil ("de-DE" -> "de") -> Alias-Mapping -> "en" als Fallback.
+    # Erste erfolgreich geladene Datei gewinnt.
+    #
+    # HA-Codes, die die Box anders nennt: Norwegisch ist in HA "nb"/"nn",
+    # die Box nutzt "no".
+    BOX_LANGUAGE_ALIASES = {"nb": "no", "nn": "no"}
     ha_language = (hass.config.language or "en").lower()
-    locale_language = "de" if ha_language.startswith("de") else "en"
-    LOCALES: dict = {locale_language: None}
-    try:
-        LOCALES[locale_language] = await api.async_get_locale(locale_language)
-    except (WlwbxApiError, aiohttp.ClientError, asyncio.TimeoutError) as err:
-        # Locale-Datei ist optional: Verbindungsprobleme beim Setup hier
-        # nicht hochreichen (sonst bricht das Setup komplett), sondern
-        # ohne Übersetzungen weitermachen. Bei REQUIRED-Endpunkten
-        # greift der normale ConfigEntryNotReady-Pfad.
+    candidates = [ha_language]
+    if "-" in ha_language:
+        primary = ha_language.split("-")[0]
+        if primary not in candidates:
+            candidates.append(primary)
+    candidates.extend(
+        BOX_LANGUAGE_ALIASES[c]
+        for c in list(candidates)
+        if c in BOX_LANGUAGE_ALIASES and BOX_LANGUAGE_ALIASES[c] not in candidates
+    )
+    if "en" not in candidates:
+        candidates.append("en")
+    LOCALES: dict = {}
+    for lang in candidates:
+        try:
+            data = await api.async_get_locale(lang)
+        except (WlwbxApiError, aiohttp.ClientError, asyncio.TimeoutError) as err:
+            # Locale-Datei ist optional: Verbindungsprobleme beim Setup
+            # hier nicht hochreichen (sonst bricht das Setup komplett),
+            # sondern ohne Übersetzungen weitermachen.
+            _LOGGER.debug(
+                "locales/default/%s.json nicht verfügbar: %s", lang, err
+            )
+            data = None
+        if data is not None:
+            LOCALES[lang] = data
+            break
+    if not LOCALES:
         _LOGGER.debug(
-            "locales/default/%s.json nicht verfügbar: %s", locale_language, err
+            "Keine WebUI-locales geladen – Werte werden roh (API-Werte) angezeigt"
         )
 
     async def async_update_data() -> dict:
@@ -119,9 +145,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     except ConfigEntryAuthFailed:
         await api.close()
         raise
-    except UpdateFailed as err:
+    except ConfigEntryNotReady:
+        # async_config_entry_first_refresh verpackt UpdateFailed bereits
+        # selbst in ConfigEntryNotReady -> hier nur noch den Client
+        # schließen, sonst bleibt bei jedem Setup-Retry eine Session
+        # zurück. Re-Raise: HA wiederholt das Setup automatisch.
         await api.close()
-        raise ConfigEntryNotReady(str(err)) from err
+        raise
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
         "api": api,
