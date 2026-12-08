@@ -33,6 +33,7 @@ class UserLimitCurrent(WlwbxEntity, NumberEntity):
     def __init__(self, coordinator, entry, api) -> None:
         super().__init__(coordinator, entry, "user_limit_current")
         self._api = api
+        self._attr_translation_key = "user_limit_current"
         self._attr_name = "Wallbox Max. Ladestrom"
 
     @property
