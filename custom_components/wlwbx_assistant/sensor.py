@@ -166,7 +166,9 @@ class WlwbxSensor(WlwbxEntity, SensorEntity):
         entity_category: EntityCategory | None = None,
     ) -> None:
         super().__init__(coordinator, entry, kind)
-        self._attr_translation_key = None
+        # Name kommt aus strings.json/translations (folgt der UI-Sprache);
+        # _attr_name dient nur als Fallback für nicht übersetzte Keys.
+        self._attr_translation_key = kind
         self._attr_name = f"Wallbox {name}"
         self._attr_device_class = device_class
         self._attr_native_unit_of_measurement = unit
