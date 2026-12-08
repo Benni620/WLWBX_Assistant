@@ -32,6 +32,7 @@ class WlwbxUpdateEntity(WlwbxEntity, UpdateEntity):
 
     _attr_name = "Wallbox Firmware"
     _attr_title = "Wallbox Firmware"
+    _attr_translation_key = "firmware"
 
     def __init__(self, coordinator, entry, api) -> None:
         super().__init__(coordinator, entry, "firmware")
