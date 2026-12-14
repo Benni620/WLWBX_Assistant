@@ -46,21 +46,23 @@ Everything runs locally via the REST API on your network.
 | Get system errors |🟢|
 | Delete all errors |🟢|
 | Get electronic typeplate |🟢|
-| Get Energy Meter information​ |🟢*|
-| Get socket outlet information |🟢*|
-| Set socket outlet information |🟢*|
+| Get Energy Meter information​ |🟢¹|
+| Get socket outlet information |🟢¹|
+| Set socket outlet information |🟢¹|
 | Get device temperatures |🟢|
 | Server-sent event stream publishing events and value updates |🟢|
 | Login |🟢|
 | Refresh access token |🟢|
 | performs the reboot action |🔵|
-| Support for all languages available on the wallbox |🔵|
+| Support for all languages available on the wallbox |🟣²|
 
-🔵 planed
-🟢 Implemented an tested
-🟡 Implemented, has to be tested
-🔴 not working
-`*` Available depending on hardware / software
+🔵 planed\
+🟢 Implemented an tested\
+🟡 Implemented, has to be tested\
+🟣 partially implemented\
+🔴 not working\
+`¹` Available depending on hardware / software\
+`²` Currently, German and English are fully available. Other languages are partially available; we still need help from someone who is fluent in those languages.
 
 ## Marketplace Installation (formerly known as HACS) - recommended
 * Open the Marketplace in your Home Assistant
