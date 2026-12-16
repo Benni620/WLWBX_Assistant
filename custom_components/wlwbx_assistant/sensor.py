@@ -155,6 +155,10 @@ async def async_setup_entry(
             icon="mdi:lock",
             entity_category=EntityCategory.DIAGNOSTIC,
         ),
+        WlwbxSensor(
+            coordinator, entry, "relais_current_state", "Aktive Phasen",
+            icon="mdi:sine-wave",
+        ),
     ]
     async_add_entities(entities)
 
@@ -259,6 +263,26 @@ class WlwbxSensor(WlwbxEntity, SensorEntity):
                 if localized:
                     return localized
             return raw
+        if kind == "relais_current_state":
+            # /system/relais-switch/state: tatsächlich aktive Phasen.
+            # currentState kann None sein (z.B. beim Umschalten) ->
+            # dann den Soll-Wert (value) zeigen, der deckt auch
+            # switchInProgress/notPossible ab (übersetzt).
+            state = data.get("relais_state") or {}
+            raw = state.get("currentState") or state.get("value")
+            # Übersetzung: relaisSwitch.onePhase/.threePhase/.switchInProgress/...
+            key = {
+                "onePhase": "onePhase",
+                "threePhase": "threePhase",
+                "switchInProgress": "switchInProgress",
+                "notAvailable": "notAvailable",
+                "notPossible": None,  # kein Text in der WebUI -> roh zeigen
+            }.get(raw)
+            if key:
+                localized = self._locale("relaisSwitch", key)
+                if localized:
+                    return localized
+            return raw
         if kind == "error_count":
             errors = data.get("errors")
             if not isinstance(errors, list):
@@ -331,6 +355,13 @@ class WlwbxSensor(WlwbxEntity, SensorEntity):
             return {
                 "lock_status_raw": outlet.get("lockStatus"),
                 "lockActivation": outlet.get("lockActivation"),
+            }
+
+        if self._kind == "relais_current_state":
+            state = self.coordinator.data.get("relais_state") or {}
+            return {
+                "state_raw": state.get("currentState") or state.get("value"),
+                "limitation_reason": state.get("limitationReason"),
             }
 
         # Fehler-Details (DTC, Ursache, Abhilfemaßnahme, Kategorie, Zeitstempel)
