@@ -68,7 +68,7 @@
     },
     "select": {
       "socket_outlet_lock": { "name": "Socket outlet locking mode" },
-      "phase_type": { "name": "Phase type" }
+      "relais_switch": { "name": "Phase type" }
     },
     "sensor": {
       "state": { "name": "Charging state" },
@@ -95,7 +95,8 @@
       "socket_outlet": { "name": "Socket outlet locking" }
     },
     "switch": {
-      "free_charging": { "name": "Free charging" }
+      "free_charging": { "name": "Free charging" },
+      "relais_switch_enabled": { "name": "Phase switching enabled" }
     },
     "update": {
       "firmware": { "name": "Firmware" }
