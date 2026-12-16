@@ -68,7 +68,7 @@
     },
     "select": {
       "socket_outlet_lock": { "name": "Wallbox Steckdosenverriegelung" },
-      "phase_type": { "name": "Wallbox Phasenumschaltung" }
+      "relais_switch": { "name": "Wallbox Phasenumschaltung" }
     },
     "sensor": {
       "state": { "name": "Wallbox Ladezustand" },
@@ -95,7 +95,8 @@
       "socket_outlet": { "name": "Wallbox Steckdosen-Verriegelung" }
     },
     "switch": {
-      "free_charging": { "name": "Wallbox Freies Laden" }
+      "free_charging": { "name": "Wallbox Freies Laden" },
+      "relais_switch_enabled": { "name": "Wallbox Phasenumschaltung aktivieren" }
     },
     "update": {
       "firmware": { "name": "Wallbox Firmware" }
