@@ -92,7 +92,8 @@
       "temp_power_controller": { "name": "Wallbox Temperatur Power-Controller" },
       "temp_comm_controller": { "name": "Wallbox Temperatur Kommunikations-Controller" },
       "temp_emmc": { "name": "Wallbox Temperatur eMMC" },
-      "socket_outlet": { "name": "Wallbox Steckdosen-Verriegelung" }
+      "socket_outlet": { "name": "Wallbox Steckdosen-Verriegelung" },
+      "relais_current_state": { "name": "Wallbox Aktive Phasen" }
     },
     "switch": {
       "free_charging": { "name": "Wallbox Freies Laden" },
