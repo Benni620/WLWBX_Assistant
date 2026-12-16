@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.4.0-beta]
+
+### Added
+
+- Implemented Wallbox Update function
+
 ## [v0.3.2]
 
 ### Added
