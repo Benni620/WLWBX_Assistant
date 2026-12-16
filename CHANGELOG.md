@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.2-beta.1]
+
+### Added
+
+- 3 to 1 Phase switch
+
 ## [v0.3.1]
 
 ### Fixed
