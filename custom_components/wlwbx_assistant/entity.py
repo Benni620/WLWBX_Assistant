@@ -1,6 +1,8 @@
 """Shared entity base class."""
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -27,3 +29,19 @@ class WlwbxEntity(CoordinatorEntity):
             serial_number=serial,
             sw_version=(coordinator.data.get("typeplate") or {}).get("bundleVersion"),
         )
+
+    def _locale(self, *path) -> Any:
+        """Wert aus den WebUI-locales (Sprache folgt HA-Sprache).
+
+        Erste (einzige) geladene Sprache im Coordinator-Dict; None, wenn
+        kein passender Schlüssel existiert (Rufende nutzen Fallbacks).
+        """
+        locales = self.coordinator.data.get("locales") or {}
+        node: Any = next(iter(locales.values()), None) or {}
+        for part in path:
+            if not isinstance(node, dict):
+                return None
+            node = node.get(part)
+            if node is None:
+                return None
+        return node
