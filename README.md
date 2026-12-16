@@ -5,6 +5,7 @@
 # WLWBX Assistant
 [![Open your Home Assistant instance and open a repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Benni620&repository=WLWBX_Assistant&category=integration)
 
+[![Community Testers Wanted](https://img.shields.io/badge/searching-for_testers-red?style=flat-square)](https://github.com/Benni620/WLWBX_Assistant/tree/main#community-testers-wanted)
 [![No Cloud](https://img.shields.io/badge/runs-without%20cloud-brightgreen?style=flat-square)](https://github.com/Benni620/WLWBX_Assistant/tree/main#requirements)
 [![Latest release](https://img.shields.io/github/v/release/Benni620/WLWBX_Assistant?style=flat-square&logo=github)](https://github.com/Benni620/WLWBX_Assistant/releases)
 [![Free & open source](https://img.shields.io/github/license/Benni620/WLWBX_Assistant?style=flat-square)](https://github.com/Benni620/WLWBX_Assistant/blob/main/LICENSE)
