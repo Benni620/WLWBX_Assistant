@@ -63,17 +63,17 @@ Everything runs locally via the REST API on your network.
 🔴 not working\
 `¹` Available depending on hardware / software\
 `²` Currently, German and English are fully available. Other languages are partially available; we still need help from someone who is fluent in those languages.
-
-## Marketplace Installation (formerly known as HACS) - recommended
+## Installation
+### Marketplace Installation (formerly known as HACS) - recommended
 * Open the Marketplace in your Home Assistant
 * Search for "WLWBX Assistant"
 * Click on "install"
 
-## Marketplace - Add from link
+### Marketplace - Add from link
 * Follow the Link below
 * https://my.home-assistant.io/redirect/hacs_repository/?owner=Benni620&repository=WLWBX_Assistant&category=integration
 
-## Manual Installation
+### Manual Installation
 1. clone this repository
 2. copy the files from `custom_components/wlwbx_assistant` in `/custom_components/wlwbx_assistant` in our Home Assistant
 3. reboot Home Assistant
@@ -88,6 +88,46 @@ Everything runs locally via the REST API on your network.
      - Username: technician (don´t change that)
      - Password: Your technician password
      - check ssl: check this only if you use a reverse proxy with ssl
+
+
+## Potentially Compatible Wallboxes
+
+WLWBX Assistant was developed and tested with the Steca Charger.
+
+Research suggests that other wallboxes based on the
+Kontron eSystems ghostONE platform may also be compatible.
+
+| Brand | Model | Compatibility Status |
+|-------|-------|----------------------|
+| Steca | Steca Charger | ✅ Tested |
+| Elli | Charger Connect 2 | 🔍 Not tested |
+| Elli | Charger Pro 2 | 🔍 Not tested |
+| Elli | Charger Pro 2 Eichrecht | 🔍 Not tested |
+| Volvo | Volvo Wallbox Plus | 🔍 Not tested |
+| Porsche | Porsche Wallbox | 🔍 Not tested |
+
+**Important:** Compatibility with WLWBX Assistant has not
+been verified for any of the non-Steca models listed above.
+
+Some REST API endpoints have already been confirmed to
+match between Steca and Elli wallboxes.
+
+### Community Testers Wanted!
+
+Do you own one of these wallboxes?
+
+Simply install WLWBX Assistant through HACS and try
+connecting your wallbox.
+
+No programming or additional tools are required.
+
+Even unsuccessful connection attempts provide valuable
+information.
+
+Please share your results through a [GitHub issue](https://github.com/Benni620/WLWBX_Assistant/issues/1).
+
+For technical background, sources and research findings,
+see [Compatibility Research](docs/COMPATIBILITY_RESEARCH.md).
 
 ## Disclaimer
 
