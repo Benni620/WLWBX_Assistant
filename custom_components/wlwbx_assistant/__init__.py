@@ -44,6 +44,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "limits": "/charging/limits",
         "user_limit_current": "/charging/user-limit-current",
         "direct_authorization": "/charging/direct-authorization",
+        "phase_type": "/charging/phase-type/selected",
         "free_charging": "/charging/free-charging",
         "lifetime": "/charging/lifetime-stats",
         "energy_meter": "/system/energy-meter",
