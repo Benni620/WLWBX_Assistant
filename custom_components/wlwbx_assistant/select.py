@@ -58,17 +58,7 @@ class SocketOutletLockActivation(WlwbxEntity, SelectEntity):
         self._api = api
         self._attr_translation_key = "socket_outlet_lock"
 
-    def _locale(self, *path) -> str | None:
-        """Wert aus den WebUI-locales (Sprache folgt HA-Sprache)."""
-        locales = self.coordinator.data.get("locales") or {}
-        node: Any = next(iter(locales.values()), None) or {}
-        for part in path:
-            if not isinstance(node, dict):
-                return None
-            node = node.get(part)
-            if node is None:
-                return None
-        return node
+    # _locale kommt aus der Basisklasse WlwbxEntity (entity.py)
 
     def _options_map(self) -> dict[str, str]:
         """Mapping API-Wert -> lokalisierte Bezeichnung."""
