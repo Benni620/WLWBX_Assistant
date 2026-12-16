@@ -1,6 +1,6 @@
 # Changelog
 
-## [v0.3.2-beta.1]
+## [v0.3.2]
 
 ### Added
 
