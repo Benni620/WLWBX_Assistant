@@ -1,6 +1,7 @@
 """Update entity for WLWBX firmware updates."""
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from homeassistant.components.update import (
@@ -13,6 +14,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .entity import WlwbxEntity
 from .const import DOMAIN
+
+_LOGGER = logging.getLogger(__name__)
 
 # UpdateProgress.state -> HA in_progress
 INSTALLING_STATES = {"installing", "rebooting"}
@@ -37,13 +40,17 @@ class WlwbxUpdateEntity(WlwbxEntity, UpdateEntity):
     def __init__(self, coordinator, entry, api) -> None:
         super().__init__(coordinator, entry, "firmware")
         self._api = api
-        # Bewusst ohne UpdateEntityFeature.INSTALL: /system/update/download
-        # und /system/update/exec sind auf realer Hardware noch nicht
-        # erprobt (siehe README "has to be tested"). Firmware nicht
-        # ungetestet auf die Ladesäule drücken. Zur Freigabe der
-        # Install-Funktion beide Endpoints verifizieren und INSTALL
-        # hier ergänzen:
-        self._attr_supported_features = UpdateEntityFeature.PROGRESS
+        # Install-Feature aktiviert (Test auf realer Hardware): Die Box
+        # meldet availableUpdate -> HA zeigt "Update verfügbar", der
+        # Install-Button löst Download + Installation aus. Ablauf siehe
+        # async_install. Während der Installation rebootet die Box ->
+        # HA reconnectet automatisch (ConfigEntryNotReady).
+        self._attr_supported_features = (
+            UpdateEntityFeature.INSTALL
+            | UpdateEntityFeature.PROGRESS
+            | UpdateEntityFeature.SPECIFIC_VERSION
+            | UpdateEntityFeature.RELEASE_NOTES
+        )
 
     def _info(self) -> dict[str, Any]:
         return self.coordinator.data.get("update_info") or {}
@@ -89,6 +96,22 @@ class WlwbxUpdateEntity(WlwbxEntity, UpdateEntity):
             return self._progress().get("progress", 0)
         return False
 
-    # async_install entfernt: solange das INSTALL-Feature nicht gesetzt ist
-    # (siehe oben), wird dieser Hook von HA nie aufgerufen. Sie bleibt hier
-    # als Dokumentation bis zur Verifikation auf realer Hardware.
+    # async_install: Install-Flow nach Spec. Die Box hat zwei Zustände:
+    # "readyToDownload" (Update-Datei noch nicht auf der Box) -> erst
+    # POST /system/update/download, dann POST /system/update/exec.
+    # Die Installation selbst rebootet die Box; HA verbindet sich nach
+    # dem Neustart automatisch wieder. Fortschritt kommt über das
+    # SSE-Event updateProgressUpdate (state/progress) und das Polling.
+    async def async_install(
+        self, version: str | None, backup: bool, **kwargs: Any
+    ) -> None:
+        progress_state = self._progress().get("state")
+        if progress_state == "readyToDownload":
+            _LOGGER.info(
+                "WLWBX: Update-Datei wird vom Backend geladen (download)..."
+            )
+            await self._api.async_download_update()
+        _LOGGER.info("WLWBX: Update-Installation wird gestartet (exec)...")
+        await self._api.async_exec_update()
+        # Fortschritt über SSE/Polling; kein forciertes Refresh nötig,
+        # die Box meldet den Übergang selbst.
