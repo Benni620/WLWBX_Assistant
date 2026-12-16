@@ -251,6 +251,24 @@ class WlwbxApiClient:
             {"value": "allow" if allow else "deny"},
         )
 
+    async def async_get_phase_type(self) -> dict[str, Any]:
+        """Ausgewählter Phasentyp (GET /charging/phase-type/selected).
+
+        {"value": "onePhase"} oder {"value": "threePhases"}.
+        """
+        return await self.async_get("/charging/phase-type/selected") or {}
+
+    async def async_set_phase_type(self, value: str) -> None:
+        """Phasentyp setzen (PUT /charging/phase-type/selected, technician).
+
+        value: "onePhase" (1-phasig laden) oder "threePhases" (3-phasig).
+        Wichtig für PV-Überschuss-Ladung: im 1-Phasen-Modus lädt das Auto
+        ab ~1,4 kW effizient, 3-phasig braucht es ~4 kW Startleistung.
+        """
+        await self.async_put(
+            "/charging/phase-type/selected", {"value": value}
+        )
+
     async def async_get_free_charging(self) -> bool:
         return (await self.async_get("/charging/free-charging")).get("enabled") is True
 
