@@ -155,8 +155,14 @@ class RelaisSwitchSelect(WlwbxEntity, SelectEntity):
 
     @property
     def current_option(self) -> str | None:
-        raw = self._state().get("value")
-        return self._options_map().get(raw)
+        # Wertebesonderheit der Box: value enthält nach dem Umschalten auf
+        # "automatic" nur die aktuell gefahrene Phase (onePhase/threePhase),
+        # der Automatik-Modus steht im Feld "mode". Wir zeigen dann
+        # "Automatisch" an (wie die WebUI); die aktiven Phasen stehen im
+        # Attribut current_state. Ohne Automatik: der gewünschte Wert.
+        if self._state().get("mode") == "automatic":
+            return self._options_map().get("automatic")
+        return self._options_map().get(self._state().get("value"))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
