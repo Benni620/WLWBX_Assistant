@@ -33,7 +33,12 @@ async def async_setup_entry(
 ) -> None:
     store = hass.data[DOMAIN][entry.entry_id]
     coordinator, api = store["coordinator"], store["api"]
-    async_add_entities([SocketOutletLockActivation(coordinator, entry, api)])
+    async_add_entities(
+        [
+            SocketOutletLockActivation(coordinator, entry, api),
+            PhaseTypeSelect(coordinator, entry, api),
+        ]
+    )
 
 
 class SocketOutletLockActivation(WlwbxEntity, SelectEntity):
@@ -102,3 +107,66 @@ class SocketOutletLockActivation(WlwbxEntity, SelectEntity):
             _LOGGER.warning("Speichern des Verriegelungsmodus fehlgeschlagen: %s", err)
             return
         await self.coordinator.async_request_refresh()
+
+
+class PhaseTypeSelect(WlwbxEntity, SelectEntity):
+    """Phasenumschaltung 1-phasig / 3-phasig via /charging/phase-type/selected.
+
+    Zentraler Hebel für PV-Überschuss-Ladung: 1-phasig lädt das Fahrzeug
+    schon ab ~1,4 kW effizient (knapper Überschuss-Bereich), 3-phasig
+    braucht ~4 kW Startleistung, lädt dafür 3x so schnell. Umstellen
+    geht auch während der Ladung; die Box passt die aktiven Phasen ggf.
+    erst beim nächsten Ladestart an.
+
+    Nur technician; nicht implementiert (404) -> Entity ausblenden.
+    """
+
+    _attr_icon = "mdi:sine-wave"
+    _attr_name = "Wallbox Phasenumschaltung"
+
+    def __init__(self, coordinator, entry, api) -> None:
+        super().__init__(coordinator, entry, "phase_type")
+        self._api = api
+        self._attr_translation_key = "phase_type"
+
+    # API-Werte (PhaseType-Enum) in fester Reihenfolge;
+    # Bezeichnungen kommen aus den WebUI-locales (phaseType.values.*)
+    _PHASE_LOCALE_KEYS = {"onePhase": "onePhase", "threePhases": "threePhases"}
+    _PHASE_FALLBACKS = {"onePhase": "1 Phase", "threePhases": "3 Phasen"}
+
+    @property
+    def available(self) -> bool:
+        # Endpunkt nicht implementiert (404) -> Entity ausblenden
+        return self.coordinator.data.get("phase_type") is not None
+
+    @property
+    def options(self) -> list[str]:
+        return list(self._options_map().values())
+
+    @property
+    def current_option(self) -> str | None:
+        raw = (self.coordinator.data.get("phase_type") or {}).get("value")
+        return self._options_map().get(raw)
+
+    async def async_select_option(self, option: str) -> None:
+        raw = next(
+            (k for k, v in self._options_map().items() if v == option), None
+        )
+        if raw is None:
+            return
+        try:
+            await self._api.async_set_phase_type(raw)
+        except WlwbxApiError as err:
+            _LOGGER.warning("Speichern des Phasentyps fehlgeschlagen: %s", err)
+            return
+        await self.coordinator.async_request_refresh()
+
+    def _options_map(self) -> dict[str, str]:
+        """Mapping API-Wert -> lokalisierte Bezeichnung (phaseType.values)."""
+        return {
+            raw: (
+                self._locale("phaseType", "values", key)
+                or self._PHASE_FALLBACKS[raw]
+            )
+            for raw, key in self._PHASE_LOCALE_KEYS.items()
+        }
