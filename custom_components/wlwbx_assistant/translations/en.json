@@ -92,7 +92,8 @@
       "temp_power_controller": { "name": "Temperature power controller" },
       "temp_comm_controller": { "name": "Temperature communication controller" },
       "temp_emmc": { "name": "Temperature eMMC" },
-      "socket_outlet": { "name": "Socket outlet locking" }
+      "socket_outlet": { "name": "Socket outlet locking" },
+      "relais_current_state": { "name": "Active phases" }
     },
     "switch": {
       "free_charging": { "name": "Free charging" },
