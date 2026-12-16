@@ -251,23 +251,36 @@ class WlwbxApiClient:
             {"value": "allow" if allow else "deny"},
         )
 
-    async def async_get_phase_type(self) -> dict[str, Any]:
-        """Ausgewählter Phasentyp (GET /charging/phase-type/selected).
+    async def async_get_relais_state(self) -> dict[str, Any]:
+        """Relais-/Phasenumschalt-Status (GET /system/relais-switch/state).
 
-        {"value": "onePhase"} oder {"value": "threePhases"}.
+        RelaisSwitchStateRead: value (onePhase/threePhase/notAvailable/
+        switchInProgress/notPossible), mode (manual/automatic),
+        limitationReason, currentState.
         """
-        return await self.async_get("/charging/phase-type/selected") or {}
+        return await self.async_get("/system/relais-switch/state") or {}
 
-    async def async_set_phase_type(self, value: str) -> None:
-        """Phasentyp setzen (PUT /charging/phase-type/selected, technician).
+    async def async_set_relais_state(self, value: str) -> None:
+        """Phasenmodus setzen (PUT /system/relais-switch/state).
 
-        value: "onePhase" (1-phasig laden) oder "threePhases" (3-phasig).
-        Wichtig für PV-Überschuss-Ladung: im 1-Phasen-Modus lädt das Auto
-        ab ~1,4 kW effizient, 3-phasig braucht es ~4 kW Startleistung.
+        value: "onePhase" (1-phasig), "threePhase" (3-phasig) oder
+        "automatic" (Box entscheidet selbst). Wichtig für
+        PV-Überschuss-Ladung: 1-phasig lädt ab ~1,4 kW effizient,
+        3-phasig braucht ~4 kW Startleistung.
         """
-        await self.async_put(
-            "/charging/phase-type/selected", {"value": value}
-        )
+        await self.async_put("/system/relais-switch/state", {"value": value})
+
+    async def async_get_relais_enabled(self) -> dict[str, Any]:
+        """Phasenumschaltungsfunktion aktiv? (GET /system/relais-switch/enabled)."""
+        return await self.async_get("/system/relais-switch/enabled") or {}
+
+    async def async_set_relais_enabled(self, enabled: bool) -> None:
+        """Phasenumschaltung aktivieren/deaktivieren (PUT, technician).
+
+        Deaktiviert/aktiviert die Funktion selbst; erst bei enabled=true
+        nimmt die Box state-PUTs an.
+        """
+        await self.async_put("/system/relais-switch/enabled", {"enabled": bool(enabled)})
 
     async def async_get_free_charging(self) -> bool:
         return (await self.async_get("/charging/free-charging")).get("enabled") is True
