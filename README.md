@@ -44,7 +44,7 @@ Everything runs locally via the REST API on your network.
 | Get lifetime statistics​ |🟢|
 | Get relais switch state (1 or 3 Phase) |🟢|
 | Set relais switch state (1 or 3 Phase) |🟢|
-| Get info about software updates of the Wallbox |🟡|
+| Get info about software updates of the Wallbox |🟢|
 | Start software updates of the Wallbox |🔵|
 | Get system errors |🟢|
 | Delete all errors |🟢|
