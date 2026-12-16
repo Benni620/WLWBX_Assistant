@@ -67,7 +67,8 @@
       "user_limit_current": { "name": "Wallbox Max. Ladestrom" }
     },
     "select": {
-      "socket_outlet_lock": { "name": "Wallbox Steckdosenverriegelung" }
+      "socket_outlet_lock": { "name": "Wallbox Steckdosenverriegelung" },
+      "phase_type": { "name": "Wallbox Phasenumschaltung" }
     },
     "sensor": {
       "state": { "name": "Wallbox Ladezustand" },
