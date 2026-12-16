@@ -36,7 +36,7 @@ async def async_setup_entry(
     async_add_entities(
         [
             SocketOutletLockActivation(coordinator, entry, api),
-            PhaseTypeSelect(coordinator, entry, api),
+            RelaisSwitchSelect(coordinator, entry, api),
         ]
     )
 
@@ -99,35 +99,55 @@ class SocketOutletLockActivation(WlwbxEntity, SelectEntity):
         await self.coordinator.async_request_refresh()
 
 
-class PhaseTypeSelect(WlwbxEntity, SelectEntity):
-    """Phasenumschaltung 1-phasig / 3-phasig via /charging/phase-type/selected.
+class RelaisSwitchSelect(WlwbxEntity, SelectEntity):
+    """Phasenumschaltung 1-/3-phasig via /system/relais-switch/state.
 
     Zentraler Hebel für PV-Überschuss-Ladung: 1-phasig lädt das Fahrzeug
     schon ab ~1,4 kW effizient (knapper Überschuss-Bereich), 3-phasig
-    braucht ~4 kW Startleistung, lädt dafür 3x so schnell. Umstellen
-    geht auch während der Ladung; die Box passt die aktiven Phasen ggf.
-    erst beim nächsten Ladestart an.
+    braucht ~4 kW Startleistung, lädt dafür 3x so schnell. Option
+    "Automatisch" überlässt der Box die Entscheidung.
 
-    Nur technician; nicht implementiert (404) -> Entity ausblenden.
+    Der Endpoint meldet neben dem gewünschten Wert (value) auch den
+    tatsächlichen Zustand (currentState), Umschaltvorgänge
+    (switchInProgress) und Sperrgründe (limitationReason) – alles als
+    Attribute an der Entität. Voraussetzung: Funktion ist aktiviert
+    (/system/relais-switch/enabled, siehe Switch-Entität).
+
+    Nicht implementiert (404) oder deaktiviert -> Entity ausblenden.
     """
 
     _attr_icon = "mdi:sine-wave"
     _attr_name = "Wallbox Phasenumschaltung"
 
     def __init__(self, coordinator, entry, api) -> None:
-        super().__init__(coordinator, entry, "phase_type")
+        super().__init__(coordinator, entry, "relais_switch")
         self._api = api
-        self._attr_translation_key = "phase_type"
+        self._attr_translation_key = "relais_switch"
 
-    # API-Werte (PhaseType-Enum) in fester Reihenfolge;
-    # Bezeichnungen kommen aus den WebUI-locales (phaseType.values.*)
-    _PHASE_LOCALE_KEYS = {"onePhase": "onePhase", "threePhases": "threePhases"}
-    _PHASE_FALLBACKS = {"onePhase": "1 Phase", "threePhases": "3 Phasen"}
+    # Schreibbare Werte (RelaisSwitchStateWrite-Enum); Bezeichnungen aus
+    # den WebUI-locales (relaisSwitch.*)
+    _WRITE_VALUES = ["onePhase", "threePhase", "automatic"]
+    _LOCALE_KEYS = {
+        "onePhase": "onePhase",
+        "threePhase": "threePhase",
+        "automatic": "modeAutomatic",
+    }
+    _FALLBACKS = {"onePhase": "1-phasig", "threePhase": "3-phasig", "automatic": "Automatisch"}
+
+    def _state(self) -> dict:
+        return self.coordinator.data.get("relais_state") or {}
 
     @property
     def available(self) -> bool:
-        # Endpunkt nicht implementiert (404) -> Entity ausblenden
-        return self.coordinator.data.get("phase_type") is not None
+        # 404 -> ausblenden; Funktion deaktiviert -> auch ausblenden
+        # (PUT würde sonst fehlschlagen). Fehlender enabled-Endpoint
+        # (404 auf alter Firmware) ist harmlos: State entscheidet.
+        if self.coordinator.data.get("relais_state") is None:
+            return False
+        enabled = self.coordinator.data.get("relais_enabled")
+        if isinstance(enabled, dict) and enabled.get("enabled") is not True:
+            return False
+        return True
 
     @property
     def options(self) -> list[str]:
@@ -135,8 +155,18 @@ class PhaseTypeSelect(WlwbxEntity, SelectEntity):
 
     @property
     def current_option(self) -> str | None:
-        raw = (self.coordinator.data.get("phase_type") or {}).get("value")
+        raw = self._state().get("value")
         return self._options_map().get(raw)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        state = self._state()
+        return {
+            "value_raw": state.get("value"),
+            "current_state": state.get("currentState"),
+            "mode": state.get("mode"),
+            "limitation_reason": state.get("limitationReason"),
+        }
 
     async def async_select_option(self, option: str) -> None:
         raw = next(
@@ -145,18 +175,15 @@ class PhaseTypeSelect(WlwbxEntity, SelectEntity):
         if raw is None:
             return
         try:
-            await self._api.async_set_phase_type(raw)
+            await self._api.async_set_relais_state(raw)
         except WlwbxApiError as err:
-            _LOGGER.warning("Speichern des Phasentyps fehlgeschlagen: %s", err)
+            _LOGGER.warning("Speichern des Phasenmodus fehlgeschlagen: %s", err)
             return
         await self.coordinator.async_request_refresh()
 
     def _options_map(self) -> dict[str, str]:
-        """Mapping API-Wert -> lokalisierte Bezeichnung (phaseType.values)."""
+        """Mapping API-Wert -> lokalisierte Bezeichnung (relaisSwitch.*)."""
         return {
-            raw: (
-                self._locale("phaseType", "values", key)
-                or self._PHASE_FALLBACKS[raw]
-            )
-            for raw, key in self._PHASE_LOCALE_KEYS.items()
+            raw: self._locale("relaisSwitch", key) or self._FALLBACKS[raw]
+            for raw, key in self._LOCALE_KEYS.items()
         }
