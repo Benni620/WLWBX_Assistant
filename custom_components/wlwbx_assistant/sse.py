@@ -28,6 +28,10 @@ EVENT_TO_POLL = {
     "deviceTemperaturesUpdate": ("temperatures", "/system/device-temperatures"),
     "socketOutletUpdate": ("socket_outlet", "/system/socket-outlet"),
     "updateInfoUpdate": ("update_info", "/system/update/info"),
+    "relaisSwitchStateUpdate": ("relais_state", "/system/relais-switch/state"),
+    "relaisSwitchEnabledUpdate": (
+        "relais_enabled", "/system/relais-switch/enabled",
+    ),
 }
 
 
