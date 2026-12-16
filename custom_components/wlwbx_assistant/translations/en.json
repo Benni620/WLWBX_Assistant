@@ -67,7 +67,8 @@
       "user_limit_current": { "name": "Max. charging current" }
     },
     "select": {
-      "socket_outlet_lock": { "name": "Socket outlet locking mode" }
+      "socket_outlet_lock": { "name": "Socket outlet locking mode" },
+      "phase_type": { "name": "Phase type" }
     },
     "sensor": {
       "state": { "name": "Charging state" },
