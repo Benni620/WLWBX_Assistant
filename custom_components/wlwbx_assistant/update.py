@@ -49,7 +49,9 @@ class WlwbxUpdateEntity(WlwbxEntity, UpdateEntity):
             UpdateEntityFeature.INSTALL
             | UpdateEntityFeature.PROGRESS
             | UpdateEntityFeature.SPECIFIC_VERSION
-            | UpdateEntityFeature.RELEASE_NOTES
+            # RELEASE_NOTES bewusst NICHT: ohne async_release_notes würde
+            # der Klick auf "Mehr erfahren" mit NotImplementedError
+            # crashen. Der Changelog erscheint bereits als release_summary.
         )
 
     def _info(self) -> dict[str, Any]:
