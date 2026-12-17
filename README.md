@@ -16,12 +16,20 @@
 
 **This project is neither developed nor supported by the wallbox manufacturer.**
 
-The project is based on the official API documentation of the Steca Charger:
+WLWBX Assistant is an unofficial Home Assistant integration for
+wallboxes based on the Kontron eSystems WLWBX platform.
+
+It provides local monitoring and control through the wallbox's
+REST API without requiring a cloud connection. It is based on the official API documentation of the Steca Charger:
 [WLWBX REST API](https://public.evse-manuals.com/steca/de/specs/api.html#description/introduction)
+
+The integration was developed and tested with the Steca Charger.
+Compatibility with other wallboxes based on the same platform
+is currently being investigated.
 
 WLWBX Assistant is an unofficial Home Assistant integration.
 
-The code is made with support of AI!
+This project was developed with the assistance of AI tools. The implementation is maintained and validated by the project author.
 
 ## Requirements
 
@@ -45,7 +53,7 @@ Everything runs locally via the REST API on your network.
 | Get relais switch state (1 or 3 Phase) |🟢|
 | Set relais switch state (1 or 3 Phase) |🟢|
 | Get info about software updates of the Wallbox |🟢|
-| Start software updates of the Wallbox |🔵|
+| Start software updates of the Wallbox |🟢|
 | Get system errors |🟢|
 | Delete all errors |🟢|
 | Get electronic typeplate |🟢|
@@ -59,13 +67,14 @@ Everything runs locally via the REST API on your network.
 | performs the reboot action |🔵|
 | Support for all languages available on the wallbox |🟣²|
 
-🔵 planed\
-🟢 Implemented an tested\
-🟡 Implemented, has to be tested\
-🟣 partially implemented\
-🔴 not working\
-`¹` Available depending on hardware / software\
-`²` Currently, German and English are fully available. Other languages are partially available; we still need help from someone who is fluent in those languages.
+🔵 Planned\
+🟢 Implemented and tested\
+🟡 Implemented, testing pending\
+🟣 Partially implemented\
+🔴 Not working\
+¹ Availability depends on hardware and firmware.\ 
+² German and English are supported. Other languages are partially supported and require community testing.
+
 ## Installation
 ### Marketplace Installation (formerly known as HACS) - recommended
 * Open the Marketplace in your Home Assistant
@@ -90,8 +99,7 @@ Everything runs locally via the REST API on your network.
      - Host: the IP-address or hostname of the box
      - Username: technician (don´t change that)
      - Password: Your technician password
-     - check ssl: check this only if you use a reverse proxy with ssl
-
+     - Verify SSL certificate: Enable this option if the wallbox uses HTTPS with a certificate trusted by Home Assistant. Disable it for self-signed certificates that cannot be verified.
 
 ## Potentially Compatible Wallboxes
 
