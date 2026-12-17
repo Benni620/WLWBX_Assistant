@@ -72,7 +72,7 @@ Everything runs locally via the REST API on your network.
 🟡 Implemented, testing pending\
 🟣 Partially implemented\
 🔴 Not working\
-¹ Availability depends on hardware and firmware.\ 
+¹ Availability depends on hardware and firmware.\
 ² German and English are supported. Other languages are partially supported and require community testing.
 
 ## Installation
