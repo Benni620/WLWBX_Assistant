@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.4.1]
+
+### Fixed
+
+- Fixed Wallbox Update timing
+ 
 ## [v0.4.0]
 
 ### Added
