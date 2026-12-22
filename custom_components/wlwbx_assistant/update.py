@@ -1,6 +1,7 @@
 """Update entity for WLWBX firmware updates."""
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any
 
@@ -8,6 +9,7 @@ from homeassistant.components.update import (
     UpdateEntity,
     UpdateEntityFeature,
 )
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -107,13 +109,60 @@ class WlwbxUpdateEntity(WlwbxEntity, UpdateEntity):
     async def async_install(
         self, version: str | None, backup: bool, **kwargs: Any
     ) -> None:
-        progress_state = self._progress().get("state")
-        if progress_state == "readyToDownload":
+        """Install-Flow gemäß UpdateProgress-State-Machine der Spec.
+
+        POST /download liefert 200, sobald der Download GESTARTET ist -
+        er läuft asynchron weiter (downloadingFromBackend). Exec
+        installiert die AUF DER BOX LIEGENDE Datei; rufen wir exec zu
+        früh auf, nimmt die Box das alte Image -> "Downgrade angefordert"
+        (DTC 0x403006) / "Image ungültig" (0x403003). Deshalb: download
+        -> auf state "pending" warten -> exec.
+        """
+        progress = await self._api.async_get_update_progress() or {}
+        state = progress.get("state")
+
+        if state == "readyToDownload":
             _LOGGER.info(
                 "WLWBX: Update-Datei wird vom Backend geladen (download)..."
             )
             await self._api.async_download_update()
+            # Asynchronen Download abwarten (max. 15 min)
+            deadline = 15 * 60
+            waited = 0
+            while waited < deadline:
+                await asyncio.sleep(5)
+                waited += 5
+                progress = await self._api.async_get_update_progress() or {}
+                state = progress.get("state")
+                _LOGGER.debug("WLWBX Update-Download: %s (%s s)", state, waited)
+                if state == "pending":
+                    break
+                if state in ("downloadFromBackendFailed", "installFailed"):
+                    raise HomeAssistantError(
+                        f"Update-Download fehlgeschlagen: {state}"
+                    )
+            else:
+                raise HomeAssistantError(
+                    "Update-Download nach 15 Minuten nicht abgeschlossen "
+                    f"(letzter Zustand: {state})"
+                )
+        elif state in ("downloadingFromBackend",):
+            # Läuft schon (z.B. zweiter Klick) -> ebenfalls abwarten
+            deadline = 15 * 60
+            waited = 0
+            while waited < deadline:
+                await asyncio.sleep(5)
+                waited += 5
+                progress = await self._api.async_get_update_progress() or {}
+                state = progress.get("state")
+                if state in ("pending", "installFailed", "downloadFromBackendFailed"):
+                    break
+            if state != "pending":
+                raise HomeAssistantError(
+                    f"Update-Download nicht abgeschlossen: {state}"
+                )
+
         _LOGGER.info("WLWBX: Update-Installation wird gestartet (exec)...")
         await self._api.async_exec_update()
-        # Fortschritt über SSE/Polling; kein forciertes Refresh nötig,
-        # die Box meldet den Übergang selbst.
+        # Ab hier übernimmt die Box: pending -> installing -> rebooting,
+        # Fortschritt per SSE-Event updateProgressUpdate und Polling.
