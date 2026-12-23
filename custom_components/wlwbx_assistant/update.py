@@ -5,6 +5,8 @@ import asyncio
 import logging
 from typing import Any
 
+import aiohttp
+
 from homeassistant.components.update import (
     UpdateEntity,
     UpdateEntityFeature,
@@ -96,9 +98,21 @@ class WlwbxUpdateEntity(WlwbxEntity, UpdateEntity):
     @property
     def in_progress(self) -> bool | int:
         state = self._progress().get("state")
-        if state in INSTALLING_STATES or state in DOWNLOADING_STATES:
+        if state in DOWNLOADING_STATES or state in INSTALLING_STATES:
+            # Balken 0-100 % in beiden Phasen (wie die WebUI). Das
+            # Status-Label ("Wird installiert") ist eine feste HA-Kern-
+            # Übersetzung und lässt sich von der Integration nicht
+            # ändern - die Unterscheidung Download/Installation steht
+            # als Attribut "phase" zur Verfügung.
             return self._progress().get("progress", 0)
         return False
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "phase": self._progress().get("state"),
+            "progress_raw": self._progress().get("progress"),
+        }
 
     # async_install: Install-Flow nach Spec. Die Box hat zwei Zustände:
     # "readyToDownload" (Update-Datei noch nicht auf der Box) -> erst
@@ -163,6 +177,17 @@ class WlwbxUpdateEntity(WlwbxEntity, UpdateEntity):
                 )
 
         _LOGGER.info("WLWBX: Update-Installation wird gestartet (exec)...")
-        await self._api.async_exec_update()
+        try:
+            await self._api.async_exec_update()
+        except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+            # ERWARTETER Fall: Die Box beginnt sofort mit der Installation
+            # bzw. dem Reboot und kappt die Verbindung, noch während die
+            # exec-Antwort unterwegs ist. Das ist KEIN Fehler - ohne diesen
+            # Catch zeigt HA irreführend "Update konnte nicht gestartet
+            # werden: cannot connect to the host".
+            _LOGGER.info(
+                "WLWBX: Verbindung beim Starten der Installation abgebrochen "
+                "- die Box installiert/rebootet bereits (%s)", err
+            )
         # Ab hier übernimmt die Box: pending -> installing -> rebooting,
         # Fortschritt per SSE-Event updateProgressUpdate und Polling.
