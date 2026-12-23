@@ -93,7 +93,14 @@ class WlwbxUpdateEntity(WlwbxEntity, UpdateEntity):
             info.get("runningUpdate") or info.get("availableUpdate") or {}
         )
         changelog = source.get("changelog")
-        return changelog
+        # Sicherheitswarnung der Box (softwareUpdate.swWarningDesc, in den
+        # WebUI-locales enthalten und damit in jeder Box-Sprache): "Um
+        # eine Beschädigung der Wallbox zu vermeiden, darf während eines
+        # Software Updates die Wallbox nicht ausgeschaltet oder von der
+        # Stromquelle getrennt werden." ... wie beim Shelly-Update-Dialog.
+        warning = self._locale("softwareUpdate", "swWarningDesc")
+        parts = [p for p in (warning, changelog) if p]
+        return "\n\n".join(parts) or None
 
     @property
     def in_progress(self) -> bool | int:
